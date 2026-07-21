@@ -102,14 +102,14 @@
                     icon: <IconUtensils className="w-6 h-6 text-orange-500" />,
                     options: [
                         { price: 4500, label: '街市買餸煮飯', desc: '堅持每日新鮮食材，三餸一湯。', quality: '健康', impact: '', image: 'https://i.postimg.cc/B6MQpcyV/4.jpg' },
-                        { price: 3000, label: '急凍與特價品', desc: '專攻超市特價與急凍肉自行煮食。', quality: '普通', impact: '營養攝取不均，長期食用急凍肉類，缺乏新鮮蔬果，孩子體質較弱。', concept: '#隱性飢餓', affects: { quality: 0.5, relationship: 0, health: 0.5 }, image: 'https://i.postimg.cc/gjjcTLFT/5.jpg' },
+                        { price: 3000, label: '急凍與特價品', desc: '主要購買超市特價與急凍肉，自行煮食。', quality: '普通', impact: '營養攝取不均，長期食用急凍肉類，缺乏新鮮蔬果，孩子體質較弱。', concept: '#隱性飢餓', affects: { quality: 0.5, relationship: 0, health: 0.5 }, image: 'https://i.postimg.cc/gjjcTLFT/5.jpg' },
                         { price: 3500, label: '廉價兩餸飯/快餐', desc: '因疲勞無暇煮食，全家吃平價外賣。', quality: '極差', impact: '長期攝取高油鹽糖（三高），缺乏膳食纖維，增加患病風險，失去家庭交流時光。', concept: '#食物不安全', affects: { quality: 0.8, relationship: 0.8, health: 1.2 }, image: 'https://i.postimg.cc/7hhPWJ8c/6.jpg' }
                     ],
                     abandonOption: { impact: '嚴重飢餓與營養不良，隨時有生命危險，失去生而為人的尊嚴。', concept: '#極端飢餓', affects: { quality: 3, relationship: 1.5, health: 4 } }
                 },
                 {
                     id: 'transport',
-                    title: '交通出行 (Transport)',
+                    title: '交通選擇 (Transport)',
                     icon: <IconArrowRight className="w-6 h-6 text-gray-500" />,
                     options: [
                         { price: 1200, label: '港鐵與巴士', desc: '正常通勤，確保睡眠時間。', quality: '正常', impact: '', image: 'https://i.postimg.cc/6qq6m4Jg/7.jpg' },
@@ -122,7 +122,7 @@
                     title: '子女教育 (Education)',
                     icon: <IconBookOpen className="w-6 h-6 text-green-600" />,
                     options: [
-                        { price: 2500, label: '補習與興趣班', desc: '專科補習 + 一項興趣（如畫畫）。', quality: '良好', impact: '', image: 'https://i.postimg.cc/6qq6m4xW/9.jpg' },
+                        { price: 2500, label: '補習與興趣班', desc: '專科補習+興趣班(如畫畫)', quality: '良好', impact: '', image: 'https://i.postimg.cc/6qq6m4xW/9.jpg' },
                         { price: 1500, label: '只補主科', desc: '只補英文/數學，放棄興趣班。', quality: '基本', impact: '保住了學業基本盤，但生活只剩下讀書與考試。缺乏才藝發展，同儕話題減少。', concept: '#發展權利剝奪', affects: { quality: 0.5, relationship: 0.5, health: 0.2 }, image: 'https://i.postimg.cc/mkkZ51W2/10.jpg' },
                         { price: 500, label: '基本書簿雜費', desc: '完全不補習，依賴學校資源。', quality: '犧牲', impact: '父母無力指導功課，成績容易落後。欠缺額外資源產生學習焦慮與自卑感。', concept: '#跨代貧窮', affects: { quality: 1, relationship: 0.8, health: 0.5 }, image: 'https://i.postimg.cc/NFFGz2vj/11.jpg' }
                     ],
@@ -133,7 +133,7 @@
                     title: '醫療健康 (Medical)',
                     icon: <IconStethoscope className="w-6 h-6 text-red-500" />,
                     options: [
-                        { price: 800, label: '私家診所', desc: '生病即看醫生，快速康復。', quality: '安心', impact: '', image: 'https://i.postimg.cc/3NNrc0Qy/12.jpg' },
+                        { price: 800, label: '私家診所', desc: '生病即看私家醫生', quality: '安心', impact: '', image: 'https://i.postimg.cc/3NNrc0Qy/12.jpg' },
                         { price: 200, label: '公立門診', desc: '清晨排籌或輪候急症。', quality: '風險', impact: '需花費大量時間輪候，小病拖成大病。生病期間無法休息，身心俱疲。', concept: '#醫療可達性', affects: { quality: 0.5, relationship: 0.5, health: 0.8 }, image: 'https://i.postimg.cc/Y0P2K2tC/13.jpg' },
                         { price: 50, label: '成藥/忍痛', desc: '自行買藥或忍耐，極少看醫生。', quality: '危險', impact: '缺乏專業診斷，存在誤診風險。長期痛症導致脾氣暴躁，影響家庭和諧。', concept: '#健康不平等', affects: { quality: 1, relationship: 1.2, health: 1.5 }, image: 'https://i.postimg.cc/prSVbVPd/14.jpg' }
                     ],
@@ -144,7 +144,7 @@
                     title: '水電煤網 (Utilities)',
                     icon: <IconAlertCircle className="w-6 h-6 text-yellow-500" />,
                     options: [
-                        { price: 1000, label: '舒適使用', desc: '夏天開冷氣、穩定寬頻。', quality: '舒適', impact: '', image: 'https://i.postimg.cc/x8ZjDj98/15.jpg' },
+                        { price: 1000, label: '舒適使用', desc: '夏天開冷氣、穩定上網', quality: '舒適', impact: '', image: 'https://i.postimg.cc/x8ZjDj98/15.jpg' },
                         { price: 700, label: '審慎使用', desc: '限時開冷氣，時刻留意電錶。', quality: '緊張', impact: '為省電即使熱也只開風扇。全家人精神緊張，時常為「誰忘了關燈」而爭吵。', concept: '#能源焦慮', affects: { quality: 0.5, relationship: 0.5, health: 0.2 }, image: 'https://i.postimg.cc/mknZfZTc/16.jpg' },
                         { price: 400, label: '極限慳電', desc: '不開冷氣，取消家居寬頻。', quality: '艱苦', impact: '酷熱難眠影響精神及日間表現；數碼鴻溝導致孩子無法在家完成網上作業。', concept: '#數碼鴻溝', affects: { quality: 1.2, relationship: 0.8, health: 1 }, image: 'https://i.postimg.cc/1XdRhRy0/17.jpg' }
                     ],
@@ -156,7 +156,7 @@
                     icon: <IconShirt className="w-6 h-6 text-purple-500" />,
                     options: [
                         { price: 500, label: '基本添置', desc: '應付換季需求，有得體的上班服與校服。', quality: '體面', impact: '', image: 'https://i.postimg.cc/1XdRhRyr/18.jpg' },
-                        { price: 200, label: '特價網購', desc: '專攻平價網購，質料差但求蔽體。', quality: '普通', impact: '大人穿磨損鞋子影響求職形象；孩子因穿廉價服飾在同儕間感到自卑。', concept: '#物質匱乏', affects: { quality: 0.5, relationship: 0.2, health: 0.1 }, image: 'https://i.postimg.cc/HnNWDWTz/19.jpg' },
+                        { price: 200, label: '特價網購', desc: '主要購買平價衣物，質料略差', quality: '普通', impact: '大人穿磨損鞋子影響求職形象；孩子因穿廉價服飾在同儕間感到自卑。', concept: '#物質匱乏', affects: { quality: 0.5, relationship: 0.2, health: 0.1 }, image: 'https://i.postimg.cc/HnNWDWTz/19.jpg' },
                         { price: 0, label: '舊衣縫補', desc: '拾二手衣物，鞋底磨平仍穿。', quality: '犧牲', impact: '寒冬缺乏保暖厚衣。破舊衣履導致社交退縮；孩子衣不稱身遭受排擠。', concept: '#社會排斥', affects: { quality: 1, relationship: 0.8, health: 0.5 }, image: 'https://i.postimg.cc/d0Vp1wc9/A-claustrophobic-80-sq-ft-subdivided-flat-in-Hong-Kong-extremely-cramped-space-no-windows-peeling.jpg' }
                     ],
                     abandonOption: { impact: '嚴重影響個人衛生與尊嚴，遭受極端的社會歧視與驅離，甚至可能觸及法例。', concept: '#極度匱乏', affects: { quality: 3.5, relationship: 3.5, health: 2 } }
@@ -372,7 +372,7 @@
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-lg text-slate-100 mb-1">遊戲背景</h3>
-                                        <p>本模擬器設定您為一個香港基層家庭的支柱。您每月的固定總收入為 <span className="font-bold text-yellow-400 bg-slate-900 px-2 py-0.5 rounded shadow-inner text-lg">$11,850</span>，在物價高昂的城市中，您必須精打細算，確保家庭不會陷入破產。</p>
+                                        <p>本模擬器設定您為一個香港基層家庭的支柱。您的家庭每月的固定總收入為 <span className="font-bold text-yellow-400 bg-slate-900 px-2 py-0.5 rounded shadow-inner text-lg">$11,850</span>，在物價高昂的城市中，您必須精打細算，確保家庭收支平衡。</p>
                                     </div>
                                 </div>
 
@@ -456,7 +456,7 @@
                                 {/* 生活狀況指數 */}
                                 <div className="flex-1 bg-slate-800/80 rounded-xl p-3 border border-slate-700 shadow-inner">
                                     <h2 className="text-[10px] md:text-xs font-bold text-slate-400 mb-2 flex items-center gap-1.5 uppercase tracking-wider">
-                                        <IconActivity className="w-3.5 h-3.5" /> 實時生存指數
+                                        <IconActivity className="w-3.5 h-3.5" /> 生活狀況
                                     </h2>
                                     
                                     <div className="grid grid-cols-3 gap-3 md:gap-6">
@@ -530,6 +530,10 @@
                                             {cat.options.map((option, index) => {
                                                 const isSelected = choices[cat.id] === index;
                                                 
+                                                let qualityEmoji = '🙂';
+                                                if (index === 1) qualityEmoji = '😐'; 
+                                                if (index === 2) qualityEmoji = '😢'; 
+                                                
                                                 let cardStyle = "border-slate-200 hover:border-blue-300 hover:shadow-md bg-white";
                                                 if (isSelected) {
                                                     cardStyle = "border-blue-500 bg-blue-50 ring-2 ring-blue-200 shadow-md";
@@ -572,8 +576,8 @@
                                                         </p>
                                                         
                                                         <div className={`mt-auto pt-3 border-t border-slate-100 flex justify-between items-center`}>
-                                                            <span className={`text-xs font-bold px-2 py-1 rounded bg-slate-100 text-slate-600`}>
-                                                                後果: {option.quality}
+                                                            <span className="text-2xl md:text-3xl leading-none transition-transform group-hover:scale-110" title={option.quality}>
+                                                                {qualityEmoji}
                                                             </span>
                                                         </div>
                                                     </button>
