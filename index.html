@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>貧窮模擬器：香港基層家庭理財模擬器</title>
+    <title>基層模擬器</title>
     <!-- 網頁分頁圖示 (Favicon) -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪙</text></svg>">
     <!-- 引入 Tailwind CSS -->
@@ -14,23 +14,37 @@
     <!-- 引入 Babel 以在瀏覽器中編譯 JSX -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <style>
-        ::-webkit-scrollbar { width: 6px; }
+        /* 隱藏捲軸以美化介面，增添現代感 */
+        ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* 數值跳動動畫 */
         .animate-bounce-custom { animation: bounce-custom 0.3s ease-in-out; }
-        @keyframes bounce-custom { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        .slide-in { animation: slide-in 0.4s ease-out forwards; }
-        @keyframes slide-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-        html { scroll-behavior: smooth; }
+        @keyframes bounce-custom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* 載入動畫 */
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 確保底部選單不會遮擋最後一個選項 */
+        body { padding-bottom: 80px; }
     </style>
 </head>
-<body class="bg-blue-50 font-sans text-gray-800 overflow-x-hidden">
+<body class="bg-slate-50 font-sans text-slate-800 overflow-x-hidden">
     <div id="root"></div>
 
     <script type="text/babel">
         const { useState, useEffect } = React;
 
+        // --- SVG 圖示組件 ---
         const IconHome = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
         const IconUtensils = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>;
         const IconArrowRight = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>;
@@ -39,103 +53,166 @@
         const IconAlertCircle = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>;
         const IconCheckCircle = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>;
         const IconShirt = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20.38 3.46 16 2a8 8 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>;
-        const IconStar = ({className, filled = false}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
-        const IconHeart = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>;
-        const IconInfo = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>;
+        const IconActivity = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>;
+        const IconStar = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+        const IconUsers = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+        const IconHeartCrack = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="m12 13-1-1 2-2-3-3 2-2"/></svg>;
+        const IconCoin = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>;
+        const IconXCircle = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>;
 
         const PovertySim = () => {
-            const INCOME = 20; 
+            const INCOME = 11850; // 基層家庭固定月入
             
-            // 是否已經開始遊戲（用來顯示首頁說明）
-            const [hasStarted, setHasStarted] = useState(false);
-            
+            // 加入遊戲階段狀態與載入進度
+            const [gamePhase, setGamePhase] = useState('loading'); // 'loading' 載入中, 'intro' 首頁, 'playing' 遊戲中
+            const [loadingProgress, setLoadingProgress] = useState(0);
+
+            // 將所有預設選擇設為 null，強制玩家必須對每個範疇表態
             const [choices, setChoices] = useState({
-                housing: 0,
-                food: 0,
-                transport: 0,
-                education: 0,
-                medical: 0,
-                utilities: 0,
-                clothes: 0
+                housing: null,
+                food: null,
+                transport: null,
+                education: null,
+                medical: null,
+                utilities: null,
+                clothes: null
             });
 
             const [showResult, setShowResult] = useState(false);
+            const [showConfirmModal, setShowConfirmModal] = useState(false);
+            const [unselectedList, setUnselectedList] = useState([]);
             const [animationClass, setAnimationClass] = useState('');
-            const [currentStep, setCurrentStep] = useState(0);
             
+            // 資料庫更新：將「完全放棄」隱藏為預設的 abandonOption，不再顯示為按鈕
             const categories = [
                 {
                     id: 'housing',
-                    title: '1. 住在哪裡？ (Housing)',
-                    icon: <IconHome className="w-8 h-8 text-blue-500" />,
+                    title: '居住環境 (Housing)',
+                    icon: <IconHome className="w-6 h-6 text-blue-500" />,
                     options: [
-                        { price: 8, label: '舊樓兩房單位', desc: '有自己的房間和窗戶。', quality: '舒服', impact: '', image: 'https://i.postimg.cc/cHX4hM2G/1.jpg' },
-                        { price: 5, label: '深水埗劏房', desc: '全家擠在一個小房間，煮飯和廁所都在一起。', quality: '好擠', impact: '空間太小，大家很容易吵架，覺得很不開心。', concept: '#沒有空間', affects: { penalty: 1 }, image: 'https://i.postimg.cc/HxBsz4Kf/2.jpg' },
-                        { price: 3, label: '偏遠村屋/唐樓', desc: '住得很遠，或者每天要爬很高很高的樓梯。', quality: '好累', impact: '每天搭車或爬樓梯好累，而且附近環境比較髒亂，容易生病。', concept: '#住得好遠', affects: { penalty: 2 }, image: 'https://i.postimg.cc/wv0T2cPn/3.jpg' }
-                    ]
+                        { price: 7500, label: '舊樓兩房單位', desc: '雖然舊但有獨立房窗，位於市區。', quality: '尚可', impact: '', image: 'https://i.postimg.cc/cHX4hM2G/1.jpg' },
+                        { price: 4800, label: '深水埗劏房', desc: '120呎，廚廁合一。', quality: '惡劣', impact: '空間極度擠迫，油煙味重，兄妹無處轉身，容易因爭奪空間而吵架。', concept: '#空間貧窮', affects: { quality: 1, relationship: 1, health: 0.5 }, image: 'https://i.postimg.cc/HxBsz4Kf/2.jpg' },
+                        { price: 3500, label: '偏遠村屋/唐樓', desc: '新界偏遠地區或高層無升降機唐樓。', quality: '極差', impact: '雖然租金較低，但交通費高昂且通勤極長（時間貧窮）。上落樓梯體力透支，環境衛生較差。', concept: '#居住不公', affects: { quality: 1.2, relationship: 1, health: 1 }, image: 'https://i.postimg.cc/wv0T2cPn/3.jpg' }
+                    ],
+                    abandonOption: { impact: '失去避風港，面對極端天氣威脅，缺乏安全感及基本衛生條件，隨時面臨被驅趕，身心崩潰。', concept: '#無家者', affects: { quality: 3.5, relationship: 2, health: 3.5 } }
                 },
                 {
                     id: 'food',
-                    title: '2. 每天吃什麼？ (Food)',
-                    icon: <IconUtensils className="w-8 h-8 text-orange-500" />,
+                    title: '膳食開支 (Food)',
+                    icon: <IconUtensils className="w-6 h-6 text-orange-500" />,
                     options: [
-                        { price: 6, label: '街市買餸煮飯', desc: '每天吃得健康有營養。', quality: '健康', impact: '', image: 'https://i.postimg.cc/B6MQpcyV/4.jpg' },
-                        { price: 4, label: '急凍與特價品', desc: '很少吃新鮮蔬菜，常常吃一樣的食物。', quality: '普通', impact: '營養不夠，身體容易覺得累，也比較容易生病。', concept: '#營養不夠', affects: { penalty: 1 }, image: 'https://i.postimg.cc/gjjcTLFT/5.jpg' },
-                        { price: 2, label: '廉價兩餸飯/快餐', desc: '常常吃煎炸食物，沒有營養。', quality: '不好', impact: '吃太多油膩的食物，身體變得不健康，而且一家人很少一起吃飯聊天。', concept: '#不夠健康', affects: { penalty: 2 }, image: 'https://i.postimg.cc/7hhPWJ8c/6.jpg' }
-                    ]
+                        { price: 4500, label: '街市買餸煮飯', desc: '堅持每日新鮮食材，三餸一湯。', quality: '健康', impact: '', image: 'https://i.postimg.cc/B6MQpcyV/4.jpg' },
+                        { price: 3000, label: '急凍與特價品', desc: '專攻超市特價與急凍肉自行煮食。', quality: '普通', impact: '營養攝取不均，長期食用急凍肉類，缺乏新鮮蔬果，孩子體質較弱。', concept: '#隱性飢餓', affects: { quality: 0.5, relationship: 0, health: 0.5 }, image: 'https://i.postimg.cc/gjjcTLFT/5.jpg' },
+                        { price: 3500, label: '廉價兩餸飯/快餐', desc: '因疲勞無暇煮食，全家吃平價外賣。', quality: '極差', impact: '長期攝取高油鹽糖（三高），缺乏膳食纖維，增加患病風險，失去家庭交流時光。', concept: '#食物不安全', affects: { quality: 0.8, relationship: 0.8, health: 1.2 }, image: 'https://i.postimg.cc/7hhPWJ8c/6.jpg' }
+                    ],
+                    abandonOption: { impact: '嚴重飢餓與營養不良，隨時有生命危險，失去生而為人的尊嚴。', concept: '#極端飢餓', affects: { quality: 3, relationship: 1.5, health: 4 } }
                 },
                 {
                     id: 'transport',
-                    title: '3. 怎麼去學校和上班？ (Transport)',
-                    icon: <IconArrowRight className="w-8 h-8 text-gray-500" />,
+                    title: '交通出行 (Transport)',
+                    icon: <IconArrowRight className="w-6 h-6 text-gray-500" />,
                     options: [
-                        { price: 2, label: '港鐵與巴士', desc: '每天舒舒服服地搭車。', quality: '輕鬆', impact: '', image: 'https://i.postimg.cc/6qq6m4Jg/7.jpg' },
-                        { price: 0, label: '步行或踩單車', desc: '不管多遠都走路，為了省錢不搭車。', quality: '好累', impact: '每天走路好辛苦，下雨天還會淋濕。回家後太累了，不想說話。', concept: '#沒有時間', affects: { penalty: 1 }, image: 'https://i.postimg.cc/rssyPR26/8.jpg' }
-                    ]
+                        { price: 1200, label: '港鐵與巴士', desc: '正常通勤，確保睡眠時間。', quality: '正常', impact: '', image: 'https://i.postimg.cc/6qq6m4Jg/7.jpg' },
+                        { price: 100, label: '步行或踩單車', desc: '極限節省，無論多遠都盡量不搭車。', quality: '疲勞', impact: '日曬雨淋極度消耗體力。回家後累得無法與家人互動，且伴隨馬路安全風險。', concept: '#時間貧窮', affects: { quality: 0.8, relationship: 1.2, health: 1 }, image: 'https://i.postimg.cc/rssyPR26/8.jpg' }
+                    ],
+                    abandonOption: { impact: '失去所有正常社交、遠區工作及學習的機會，與社會徹底脫節，形同自我囚禁。', concept: '#社會孤立', affects: { quality: 2, relationship: 3, health: 1.5 } }
                 },
                 {
                     id: 'education',
-                    title: '4. 放學後做什麼？ (Education)',
-                    icon: <IconBookOpen className="w-8 h-8 text-green-600" />,
+                    title: '子女教育 (Education)',
+                    icon: <IconBookOpen className="w-6 h-6 text-green-600" />,
                     options: [
-                        { price: 4, label: '補習與興趣班', desc: '可以學畫畫、彈琴，還有老師教功課。', quality: '好棒', impact: '', image: 'https://i.postimg.cc/6qq6m4xW/9.jpg' },
-                        { price: 2, label: '只補主科', desc: '只能補習中英數，沒有興趣班。', quality: '普通', impact: '生活只有讀書，沒有機會學習自己喜歡的才藝，覺得有點悶。', concept: '#沒有興趣班', affects: { penalty: 1 }, image: 'https://i.postimg.cc/mkkZ51W2/10.jpg' },
-                        { price: 1, label: '基本書簿雜費', desc: '沒有補習，只能自己看書。', quality: '困難', impact: '功課不會做沒人教，成績退步了覺得很難過，怕被同學笑。', concept: '#沒人教功課', affects: { penalty: 2 }, image: 'https://i.postimg.cc/NFFGz2vj/11.jpg' }
-                    ]
+                        { price: 2500, label: '補習與興趣班', desc: '專科補習 + 一項興趣（如畫畫）。', quality: '良好', impact: '', image: 'https://i.postimg.cc/6qq6m4xW/9.jpg' },
+                        { price: 1500, label: '只補主科', desc: '只補英文/數學，放棄興趣班。', quality: '基本', impact: '保住了學業基本盤，但生活只剩下讀書與考試。缺乏才藝發展，同儕話題減少。', concept: '#發展權利剝奪', affects: { quality: 0.5, relationship: 0.5, health: 0.2 }, image: 'https://i.postimg.cc/mkkZ51W2/10.jpg' },
+                        { price: 500, label: '基本書簿雜費', desc: '完全不補習，依賴學校資源。', quality: '犧牲', impact: '父母無力指導功課，成績容易落後。欠缺額外資源產生學習焦慮與自卑感。', concept: '#跨代貧窮', affects: { quality: 1, relationship: 0.8, health: 0.5 }, image: 'https://i.postimg.cc/NFFGz2vj/11.jpg' }
+                    ],
+                    abandonOption: { impact: '徹底剝奪子女受教權，未來毫無希望，並可能觸犯法例引起社會福利署介入。', concept: '#剝奪教育權', affects: { quality: 3, relationship: 4, health: 1 } }
                 },
                 {
                     id: 'medical',
-                    title: '5. 生病了怎麼辦？ (Medical)',
-                    icon: <IconStethoscope className="w-8 h-8 text-red-500" />,
+                    title: '醫療健康 (Medical)',
+                    icon: <IconStethoscope className="w-6 h-6 text-red-500" />,
                     options: [
-                        { price: 3, label: '私家診所', desc: '可以馬上看醫生，吃藥快點好。', quality: '安心', impact: '', image: 'https://i.postimg.cc/3NNrc0Qy/12.jpg' },
-                        { price: 1, label: '公立門診', desc: '要去醫院排隊排很久才看到醫生。', quality: '辛苦', impact: '生病很不舒服還要等很久，爸爸媽媽還要請假照顧我，很辛苦。', concept: '#排隊看醫生', affects: { penalty: 1 }, image: 'https://i.postimg.cc/Y0P2K2tC/13.jpg' },
-                        { price: 0, label: '成藥/忍痛', desc: '不看醫生，自己吃藥或者忍耐。', quality: '危險', impact: '病情可能變嚴重，痛到睡不著，脾氣也變得不好。', concept: '#生病沒錢看', affects: { penalty: 2 }, image: 'https://i.postimg.cc/prSVbVPd/14.jpg' }
-                    ]
+                        { price: 800, label: '私家診所', desc: '生病即看醫生，快速康復。', quality: '安心', impact: '', image: 'https://i.postimg.cc/3NNrc0Qy/12.jpg' },
+                        { price: 200, label: '公立門診', desc: '清晨排籌或輪候急症。', quality: '風險', impact: '需花費大量時間輪候，小病拖成大病。生病期間無法休息，身心俱疲。', concept: '#醫療可達性', affects: { quality: 0.5, relationship: 0.5, health: 0.8 }, image: 'https://i.postimg.cc/Y0P2K2tC/13.jpg' },
+                        { price: 50, label: '成藥/忍痛', desc: '自行買藥或忍耐，極少看醫生。', quality: '危險', impact: '缺乏專業診斷，存在誤診風險。長期痛症導致脾氣暴躁，影響家庭和諧。', concept: '#健康不平等', affects: { quality: 1, relationship: 1.2, health: 1.5 }, image: 'https://i.postimg.cc/prSVbVPd/14.jpg' }
+                    ],
+                    abandonOption: { impact: '小病拖成絕症，長期忍受極大身心折磨，生命隨時受到嚴重威脅。', concept: '#醫療貧乏', affects: { quality: 2.5, relationship: 2, health: 4.5 } }
                 },
                 {
                     id: 'utilities',
-                    title: '6. 家裡的電和網絡 (Utilities)',
-                    icon: <IconAlertCircle className="w-8 h-8 text-yellow-500" />,
+                    title: '水電煤網 (Utilities)',
+                    icon: <IconAlertCircle className="w-6 h-6 text-yellow-500" />,
                     options: [
-                        { price: 3, label: '舒適使用', desc: '夏天可以開冷氣，上網很快。', quality: '舒服', impact: '', image: 'https://i.postimg.cc/x8ZjDj98/15.jpg' },
-                        { price: 2, label: '審慎使用', desc: '不敢開冷氣，只能吹風扇，常常被罵忘了關燈。', quality: '緊張', impact: '為了省電常常被罵，家裡氣氛很緊張。', concept: '#怕浪費電', affects: { penalty: 1 }, image: 'https://i.postimg.cc/mknZfZTc/16.jpg' },
-                        { price: 1, label: '極限慳電/斷網', desc: '很熱也不開冷氣，家裡沒有WiFi上網。', quality: '好難', impact: '熱到睡不著，隔天沒精神上課。沒有網絡，學校的網上功課做不到。', concept: '#做不到功課', affects: { penalty: 2 }, image: 'https://i.postimg.cc/1XdRhRy0/17.jpg' }
-                    ]
+                        { price: 1000, label: '舒適使用', desc: '夏天開冷氣、穩定寬頻。', quality: '舒適', impact: '', image: 'https://i.postimg.cc/x8ZjDj98/15.jpg' },
+                        { price: 700, label: '審慎使用', desc: '限時開冷氣，時刻留意電錶。', quality: '緊張', impact: '為省電即使熱也只開風扇。全家人精神緊張，時常為「誰忘了關燈」而爭吵。', concept: '#能源焦慮', affects: { quality: 0.5, relationship: 0.5, health: 0.2 }, image: 'https://i.postimg.cc/mknZfZTc/16.jpg' },
+                        { price: 400, label: '極限慳電', desc: '不開冷氣，取消家居寬頻。', quality: '艱苦', impact: '酷熱難眠影響精神及日間表現；數碼鴻溝導致孩子無法在家完成網上作業。', concept: '#數碼鴻溝', affects: { quality: 1.2, relationship: 0.8, health: 1 }, image: 'https://i.postimg.cc/1XdRhRy0/17.jpg' }
+                    ],
+                    abandonOption: { impact: '無法煮食、洗澡或照明，生活退化至原始狀態，夏天極酷熱冬天極嚴寒。', concept: '#能源貧窮', affects: { quality: 3, relationship: 2.5, health: 2.5 } }
                 },
                 {
                     id: 'clothes',
-                    title: '7. 穿的衣服和鞋子 (Clothing)',
-                    icon: <IconShirt className="w-8 h-8 text-purple-500" />,
+                    title: '衣物鞋履 (Clothing)',
+                    icon: <IconShirt className="w-6 h-6 text-purple-500" />,
                     options: [
-                        { price: 2, label: '基本添置與替換', desc: '有合身的校服和乾淨的鞋子。', quality: '整潔', impact: '', image: 'https://i.postimg.cc/1XdRhRyr/18.jpg' },
-                        { price: 1, label: '特價/平價網購', desc: '衣服有點舊或起毛球，鞋子不合腳。', quality: '普通', impact: '鞋子磨腳好痛，穿舊衣服出門怕被同學笑。', concept: '#衣服舊舊的', affects: { penalty: 1 }, image: 'https://i.postimg.cc/HnNWDWTz/19.jpg' },
-                        { price: 0, label: '舊衣縫補', desc: '穿別人的舊衣服，鞋子破了用膠水黏。', quality: '難過', impact: '冬天不夠衣服穿會感冒。因為衣服破舊，不想出門跟朋友玩，覺得很孤單。', concept: '#怕被笑', affects: { penalty: 2 }, image: 'https://i.postimg.cc/d0Vp1wc9/A-claustrophobic-80-sq-ft-subdivided-flat-in-Hong-Kong-extremely-cramped-space-no-windows-peeling.jpg' }
-                    ]
+                        { price: 500, label: '基本添置', desc: '應付換季需求，有得體的上班服與校服。', quality: '體面', impact: '', image: 'https://i.postimg.cc/1XdRhRyr/18.jpg' },
+                        { price: 200, label: '特價網購', desc: '專攻平價網購，質料差但求蔽體。', quality: '普通', impact: '大人穿磨損鞋子影響求職形象；孩子因穿廉價服飾在同儕間感到自卑。', concept: '#物質匱乏', affects: { quality: 0.5, relationship: 0.2, health: 0.1 }, image: 'https://i.postimg.cc/HnNWDWTz/19.jpg' },
+                        { price: 0, label: '舊衣縫補', desc: '拾二手衣物，鞋底磨平仍穿。', quality: '犧牲', impact: '寒冬缺乏保暖厚衣。破舊衣履導致社交退縮；孩子衣不稱身遭受排擠。', concept: '#社會排斥', affects: { quality: 1, relationship: 0.8, health: 0.5 }, image: 'https://i.postimg.cc/d0Vp1wc9/A-claustrophobic-80-sq-ft-subdivided-flat-in-Hong-Kong-extremely-cramped-space-no-windows-peeling.jpg' }
+                    ],
+                    abandonOption: { impact: '嚴重影響個人衛生與尊嚴，遭受極端的社會歧視與驅離，甚至可能觸及法例。', concept: '#極度匱乏', affects: { quality: 3.5, relationship: 3.5, health: 2 } }
                 }
             ];
 
+            // 透過圖片 CDN 自動化壓縮高畫質原圖，防止記憶體溢出
+            const getOptimizedImage = (url) => {
+                if (!url) return '';
+                if (url.includes('wsrv.nl') || url.includes('placehold.co') || url.includes('via.placeholder')) return url;
+                const cleanUrl = url.replace(/(^\w+:|^)\/\//, '');
+                return `https://wsrv.nl/?url=${cleanUrl}&w=800&q=75&output=webp`;
+            };
+
+            // === 頁面載入時自動預載圖片 ===
+            useEffect(() => {
+                const imageUrls = [];
+                categories.forEach(cat => {
+                    cat.options.forEach(opt => {
+                        if (opt.image) {
+                            imageUrls.push(getOptimizedImage(opt.image));
+                        }
+                    });
+                });
+
+                if (imageUrls.length === 0) {
+                    setGamePhase('intro');
+                    return;
+                }
+
+                let loadedCount = 0;
+                const totalImages = imageUrls.length;
+
+                Promise.all(imageUrls.map(url => {
+                    return new Promise((resolve) => {
+                        const img = new Image();
+                        img.src = url;
+                        img.onload = () => { 
+                            loadedCount++; 
+                            setLoadingProgress(Math.round((loadedCount / totalImages) * 100)); 
+                            resolve(); 
+                        };
+                        img.onerror = () => { 
+                            loadedCount++; 
+                            setLoadingProgress(Math.round((loadedCount / totalImages) * 100)); 
+                            resolve(); 
+                        };
+                    });
+                })).then(() => {
+                    setTimeout(() => setGamePhase('intro'), 600); // 稍微延遲讓玩家看到 100% 滿格後自動進入首頁
+                });
+            }, []); // 空陣列確保只在組件掛載時執行一次
+
+            // 計算總支出 (跳過 null 值)
             const totalExpenses = Object.keys(choices).reduce((acc, key) => {
+                if (choices[key] === null) return acc;
                 const category = categories.find(c => c.id === key);
                 if (!category) return acc;
                 const selectedOpt = category.options[choices[key]];
@@ -151,315 +228,511 @@
                 setTimeout(() => setAnimationClass(''), 300);
             };
 
-            const handleNextStep = () => {
-                setCurrentStep(prev => Math.min(prev + 1, categories.length - 1));
-                setTimeout(() => { try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch(e) { window.scrollTo(0, 0); } }, 10);
-            };
-
-            const handlePrevStep = () => {
-                setCurrentStep(prev => Math.max(prev - 1, 0));
-                setTimeout(() => { try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch(e) { window.scrollTo(0, 0); } }, 10);
-            };
-
-            const calculateHappiness = () => {
-                let penalty = 0;
+            const calculateScores = () => {
+                let scores = { quality: 100, relationship: 100, health: 100 };
+                const MULTIPLIER = 12; // 調整倍率以平衡極端選項的重扣分
+                
                 Object.keys(choices).forEach(key => {
                     const category = categories.find(c => c.id === key);
                     if (!category) return;
-                    const selectedOptionIndex = choices[key];
-                    if (selectedOptionIndex > 0 && category.options[selectedOptionIndex] && category.options[selectedOptionIndex].affects) {
-                        penalty += category.options[selectedOptionIndex].affects.penalty || 0;
+                    
+                    let affects = null;
+                    // 如果沒有選擇，自動套用放棄的懲罰；如果有選擇，套用選項的懲罰
+                    if (choices[key] === null) {
+                        affects = category.abandonOption.affects;
+                    } else if (category.options[choices[key]]?.affects) {
+                        affects = category.options[choices[key]].affects;
+                    }
+
+                    if (affects) {
+                        if (affects.quality) scores.quality -= (affects.quality * MULTIPLIER);
+                        if (affects.relationship) scores.relationship -= (affects.relationship * MULTIPLIER);
+                        if (affects.health) scores.health -= (affects.health * MULTIPLIER);
                     }
                 });
-                
-                let stars = 5;
-                if (penalty >= 10) stars = 1;
-                else if (penalty >= 7) stars = 2;
-                else if (penalty >= 4) stars = 3;
-                else if (penalty >= 1) stars = 4;
-                
-                return stars;
+
+                return {
+                    quality: Math.max(0, scores.quality),
+                    relationship: Math.max(0, scores.relationship),
+                    health: Math.max(0, scores.health)
+                };
             };
 
-            const happinessStars = calculateHappiness();
+            const scores = calculateScores();
 
-            const getHappinessDesc = (stars) => {
-                if (stars === 5) return '非常開心 😄';
-                if (stars === 4) return '有一點壓力 🙂';
-                if (stars === 3) return '常常覺得累 😐';
-                if (stars === 2) return '不開心 😟';
-                return '非常難過 😢';
+            // 獲取目前完成度
+            const selectedCount = Object.values(choices).filter(v => v !== null).length;
+            const allSelected = selectedCount === categories.length;
+
+            const getScoreColor = (score) => {
+                if (score === undefined || isNaN(score)) return 'text-red-400';
+                if (score >= 80) return 'text-green-400';
+                if (score >= 50) return 'text-amber-400';
+                return 'text-red-500';
             };
 
+            const getBarColor = (score) => {
+                if (score === undefined || isNaN(score)) return 'bg-red-500';
+                if (score >= 80) return 'bg-green-500';
+                if (score >= 50) return 'bg-amber-500';
+                return 'bg-red-600';
+            };
+
+            // 產生最終的結果影響清單（包含放棄的項目）
             const activeImpacts = categories
-                .filter(cat => choices[cat.id] > 0 && cat.options[choices[cat.id]] && cat.options[choices[cat.id]].impact)
-                .map(cat => ({
-                    title: cat.title.split(' ')[0], 
-                    text: cat.options[choices[cat.id]].impact,
-                    icon: cat.icon,
-                    concept: cat.options[choices[cat.id]].concept
-                }));
+                .map(cat => {
+                    const isUnselected = choices[cat.id] === null;
+                    const optionInfo = isUnselected ? cat.abandonOption : cat.options[choices[cat.id]];
+                    
+                    if (!optionInfo || !optionInfo.impact) return null;
+                    return {
+                        title: cat.title, 
+                        text: optionInfo.impact,
+                        icon: cat.icon,
+                        concept: optionInfo.concept,
+                        isAbandon: isUnselected
+                    };
+                })
+                .filter(Boolean);
 
-            // 遊戲開始前的說明頁面
-            if (!hasStarted) {
+            const handleCheckout = () => {
+                if (isDeficit) return;
+                
+                // 檢查是否有未選擇的項目
+                const unselected = categories.filter(c => choices[c.id] === null);
+                
+                if (unselected.length > 0) {
+                    // 若有未選項，彈出確認警告
+                    setUnselectedList(unselected);
+                    setShowConfirmModal(true);
+                } else {
+                    // 全選了，直接顯示結果
+                    setShowResult(true);
+                }
+            };
+            
+            const handleGoBackAndSelect = () => {
+                setShowConfirmModal(false);
+                // 自動滾動到第一個未選擇的項目
+                if (unselectedList.length > 0) {
+                    const element = document.getElementById(`section-${unselectedList[0].id}`);
+                    if (element) {
+                        const y = element.getBoundingClientRect().top + window.scrollY - 160;
+                        window.scrollTo({ top: y, behavior: 'smooth' });
+                        element.classList.add('ring-4', 'ring-amber-400', 'transition-all');
+                        setTimeout(() => element.classList.remove('ring-4', 'ring-amber-400'), 1500);
+                    }
+                }
+            };
+
+            // === 開始遊戲機制 ===
+            const startGame = () => {
+                setGamePhase('playing');
+                window.scrollTo(0, 0);
+            };
+
+            // === 載入畫面 UI ===
+            if (gamePhase === 'loading') {
                 return (
-                    <div className="min-h-screen bg-blue-50 flex items-center justify-center p-4 font-sans">
-                        <div className="bg-white rounded-3xl max-w-2xl w-full p-6 md:p-10 shadow-2xl border-4 border-sky-100 slide-in relative overflow-hidden">
-                            {/* 裝飾性背景 */}
-                            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-yellow-100 rounded-full opacity-50 blur-3xl"></div>
-                            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-sky-200 rounded-full opacity-50 blur-3xl"></div>
+                    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6 text-slate-200">
+                        <div className="animate-bounce mb-8">
+                            <IconCoin className="w-24 h-24 text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />
+                        </div>
+                        <h1 className="text-2xl md:text-3xl font-bold mb-8 text-white tracking-widest">載入遊戲資源中...</h1>
+                        <div className="w-full max-w-md bg-slate-800 rounded-full h-4 mb-4 border border-slate-700 overflow-hidden shadow-inner">
+                            <div className="bg-gradient-to-r from-blue-600 to-blue-400 h-full rounded-full transition-all duration-300" style={{width: `${loadingProgress}%`}}></div>
+                        </div>
+                        <p className="text-blue-300 font-mono text-xl font-bold">{loadingProgress}%</p>
+                    </div>
+                );
+            }
+
+            // === 首頁說明 UI ===
+            if (gamePhase === 'intro') {
+                return (
+                    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 text-slate-200">
+                        <div className="max-w-3xl w-full bg-slate-800 rounded-3xl p-6 md:p-12 shadow-[0_0_40px_rgba(0,0,0,0.5)] border border-slate-700 relative overflow-hidden fade-in-up">
+                            {/* 頂部裝飾條 */}
+                            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 via-amber-500 to-red-500"></div>
                             
-                            <div className="relative z-10">
-                                <h1 className="text-3xl md:text-4xl font-black text-sky-700 mb-6 flex items-center justify-center gap-3 text-center">
-                                    💰 貧窮模擬器
+                            <div className="mb-8">
+                                <h1 className="text-3xl md:text-5xl font-extrabold mb-4 text-white flex items-center gap-3">
+                                    <IconCoin className="w-8 h-8 md:w-10 md:h-10 text-yellow-400" />
+                                    夾縫中的生存
                                 </h1>
-                                
-                                <div className="bg-gradient-to-br from-sky-50 to-white p-6 md:p-8 rounded-2xl border-2 border-sky-100 mb-8 shadow-sm">
-                                    <h2 className="text-xl md:text-2xl font-black text-sky-800 mb-4 flex items-center gap-2 border-b-2 border-sky-100 pb-3">
-                                        <IconInfo className="w-6 h-6 text-sky-500" /> 為什麼是 20 個金幣？
-                                    </h2>
-                                    <div className="text-base md:text-lg text-slate-700 leading-relaxed font-medium space-y-4">
-                                        <p>
-                                            在香港，許多基層家庭（例如一家三口或四口）每個月的總收入大約落在港幣 <strong>$20,000</strong> 元左右。
-                                        </p>
-                                        <p>
-                                            在這個模擬器中，我們設定 <span className="inline-block bg-yellow-100 text-yellow-800 font-bold px-2 py-0.5 rounded border border-yellow-300">1 個金幣 = $1,000 港元</span>。
-                                        </p>
-                                        <p>
-                                            這就是為什麼你總共有 <strong>20 個金幣</strong>！接下來，請你嘗試用這筆錢，為全家人安排一整個月的住屋、飲食、交通等所有生活開銷，看看會遇到什麼困難吧！
-                                        </p>
+                                <p className="text-xl md:text-2xl font-bold text-blue-400 border-b border-slate-700 pb-4">
+                                    基層模擬器
+                                </p>
+                            </div>
+
+                            <div className="space-y-5 mb-8 text-sm md:text-base text-slate-300 leading-relaxed">
+                                <div className="flex gap-4">
+                                    <div className="bg-slate-700/50 p-3 rounded-xl h-fit border border-slate-600">
+                                        <IconBookOpen className="w-6 h-6 text-blue-300" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-lg text-slate-100 mb-1">遊戲背景</h3>
+                                        <p>本模擬器設定您為一個香港基層家庭的支柱。您每月的固定總收入為 <span className="font-bold text-yellow-400 bg-slate-900 px-2 py-0.5 rounded shadow-inner text-lg">$11,850</span>，在物價高昂的城市中，您必須精打細算，確保家庭不會陷入破產。</p>
                                     </div>
                                 </div>
 
-                                <div className="flex justify-center">
-                                    <button 
-                                        onClick={() => setHasStarted(true)}
-                                        className="bg-sky-500 text-white px-10 py-4 rounded-2xl font-black text-xl hover:bg-sky-600 active:scale-95 transition-transform border-b-4 border-sky-700 shadow-lg animate-bounce-custom w-full sm:w-auto flex items-center justify-center gap-2"
-                                    >
-                                        開始挑戰！ <IconArrowRight className="w-6 h-6" />
-                                    </button>
+                                <div className="flex gap-4">
+                                    <div className="bg-slate-700/50 p-3 rounded-xl h-fit border border-slate-600">
+                                        <IconActivity className="w-6 h-6 text-green-400" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-lg text-slate-100 mb-1">遊戲目標</h3>
+                                        <p>在七個不同的生活範疇中（如住屋、飲食、醫療等）作出抉擇。在不出現「預算赤字」的前提下，盡可能維持家庭的「生活品質」、「關係」與「身心健康」。</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-4 bg-red-900/20 p-4 rounded-xl border border-red-800/50 relative overflow-hidden mt-6">
+                                    <div className="absolute -right-4 -bottom-4 opacity-5 pointer-events-none">
+                                        <IconAlertCircle className="w-32 h-32 text-red-500" />
+                                    </div>
+                                    <div className="bg-red-900/40 p-3 rounded-xl h-fit border border-red-800">
+                                        <IconAlertCircle className="w-6 h-6 text-red-400" />
+                                    </div>
+                                    <div className="relative z-10">
+                                        <h3 className="font-bold text-lg text-red-400 mb-1">殘酷現實（重要玩法）</h3>
+                                        <p className="text-red-200/90">您可以在同一畫面上預覽並自由選擇所有選項。如果您為了省錢而<strong className="text-white mx-1 underline decoration-red-500 decoration-2">不選擇某個範疇的任何選項</strong>，系統會自動視為您<strong className="text-white mx-1">「完全放棄該項基本需求」</strong>，這將會為您的生存指數帶來極具毀滅性的扣減！</p>
+                                    </div>
                                 </div>
                             </div>
+
+                            <button 
+                                onClick={startGame}
+                                className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-lg md:text-xl py-4 rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all active:scale-95 flex justify-center items-center gap-3 animate-bounce-custom"
+                            >
+                                開始體驗 <IconArrowRight className="w-6 h-6" />
+                            </button>
                         </div>
                     </div>
                 );
             }
 
-            const currentCat = categories[currentStep] || categories[categories.length - 1];
-
+            // === 遊戲主畫面 ===
             return (
-                <div className="min-h-screen bg-blue-50 font-sans text-gray-800 flex flex-col relative pb-24">
+                <div className="min-h-screen relative flex flex-col">
                     
-                    {/* 黏性置頂 Header */}
-                    <header className="bg-sky-600 text-white p-3 md:p-4 sticky top-0 z-40 shadow-md border-b-4 border-sky-800 rounded-b-2xl">
-                        <div className="max-w-4xl mx-auto w-full space-y-3">
-                            
-                            <div className="flex justify-between items-center pb-2 border-b border-sky-500/50">
-                                <h1 className="text-lg md:text-xl font-black tracking-wide flex items-center gap-2">
-                                    💰 貧窮模擬器
-                                </h1>
-                                <div className="flex items-center gap-2 bg-sky-800/60 px-3 py-1.5 rounded-xl border border-sky-400/30">
-                                    <span className="text-xs md:text-sm font-bold text-sky-100 flex items-center gap-1">
-                                        每個月有：
-                                    </span>
-                                    <span className="font-black text-lg md:text-xl text-yellow-300 flex items-center gap-1">
-                                        🪙 {INCOME} 金幣
-                                    </span>
+                    {/* STICKY HEADER - 實時數據儀表板 */}
+                    <header className="bg-slate-900 text-white p-3 md:p-4 sticky top-0 z-50 shadow-xl border-b border-slate-700">
+                        <div className="max-w-6xl mx-auto w-full space-y-3">
+                            <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                                <div className="flex items-baseline gap-2">
+                                    <h1 className="text-lg md:text-xl font-bold tracking-wide flex items-center gap-2">
+                                        <IconCoin className="w-5 h-5 text-yellow-400" />
+                                        基層生存選擇
+                                    </h1>
+                                </div>
+                                <div className="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                                    <span className="text-xs text-slate-400">固定月入</span>
+                                    <span className="font-bold text-base md:text-lg text-white">${INCOME.toLocaleString()}</span>
                                 </div>
                             </div>
 
-                            <div className="flex flex-col sm:flex-row gap-3">
-                                <div className="flex-1 bg-white/10 rounded-xl p-3 border border-white/20">
-                                    <div className="flex justify-between items-center mb-2">
-                                        <div className="flex flex-col">
-                                            <span className="text-[11px] md:text-xs text-sky-200 font-bold mb-1">剩下金幣</span>
-                                            <span className={`text-2xl md:text-4xl font-black leading-none ${isDeficit ? 'text-red-300' : 'text-green-300'} ${animationClass} transition-all duration-300`}>
-                                                {balance}
-                                            </span>
+                            <div className="flex flex-col lg:flex-row gap-3 lg:gap-6">
+                                {/* 財務預算條 */}
+                                <div className="flex-1 flex flex-col gap-2">
+                                    <div className="bg-slate-800/80 rounded-xl p-3 border border-slate-700 shadow-inner">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <div className="flex flex-col">
+                                                <span className="text-[10px] md:text-xs text-slate-400 uppercase tracking-wider mb-0.5">預計結餘</span>
+                                                <span className={`text-2xl md:text-3xl font-black tracking-tight leading-none ${isDeficit ? 'text-red-400' : 'text-green-400'} ${animationClass} transition-all duration-300`}>
+                                                    {balance > 0 ? '+' : ''}{balance.toLocaleString()}
+                                                </span>
+                                            </div>
+                                            <div className="flex flex-col items-end">
+                                                <span className="text-[10px] md:text-xs text-slate-400 uppercase tracking-wider mb-0.5">目前支出</span>
+                                                <span className="text-xl md:text-2xl font-bold text-slate-200 leading-none">${totalExpenses.toLocaleString()}</span>
+                                            </div>
                                         </div>
-                                        <div className="flex flex-col items-end">
-                                            <span className="text-[11px] md:text-xs text-sky-200 font-bold mb-1">用了金幣</span>
-                                            <span className="text-xl md:text-2xl font-black text-white leading-none">{totalExpenses}</span>
+                                        <div className="relative h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                                            <div style={{ width: `${Math.min((totalExpenses / INCOME) * 100, 100)}%` }} className={`h-full transition-all duration-500 shadow-[0_0_10px_rgba(0,0,0,0.5)] ${isDeficit ? 'bg-red-500' : 'bg-blue-500'}`}></div>
                                         </div>
-                                    </div>
-                                    <div className="relative h-2.5 md:h-3 w-full bg-sky-800/50 rounded-full overflow-hidden border border-white/10">
-                                        <div style={{ width: `${Math.min((totalExpenses / INCOME) * 100, 100)}%` }} className={`h-full transition-all duration-500 rounded-full ${isDeficit ? 'bg-red-400' : 'bg-yellow-400'}`}></div>
                                     </div>
                                 </div>
 
-                                <div className="flex-1 bg-white/10 rounded-xl p-3 border border-white/20 flex flex-col justify-center items-center">
-                                    <h2 className="text-xs md:text-sm font-bold text-sky-100 flex items-center gap-1 mb-1.5">
-                                        <IconHeart className="w-4 h-4 text-pink-300" />
-                                        家庭幸福度
+                                {/* 生活狀況指數 */}
+                                <div className="flex-1 bg-slate-800/80 rounded-xl p-3 border border-slate-700 shadow-inner">
+                                    <h2 className="text-[10px] md:text-xs font-bold text-slate-400 mb-2 flex items-center gap-1.5 uppercase tracking-wider">
+                                        <IconActivity className="w-3.5 h-3.5" /> 實時生存指數
                                     </h2>
-                                    {/* 縮小星星尺寸，減少間距 */}
-                                    <div className="flex gap-0.5 mb-2">
-                                        {[1, 2, 3, 4, 5].map(star => (
-                                            <IconStar 
-                                                key={star} 
-                                                filled={star <= happinessStars} 
-                                                className={`w-4 h-4 md:w-5 md:h-5 transition-all duration-300 ${star <= happinessStars ? 'text-yellow-300 drop-shadow-md' : 'text-sky-800/50'}`} 
-                                            />
-                                        ))}
-                                    </div>
-                                    {/* 放大文字與 Emoji，加入顯眼背景 */}
-                                    <div className="bg-black/20 border border-white/10 px-4 py-1.5 rounded-xl shadow-inner">
-                                        <span className="text-base md:text-lg font-black text-white flex items-center gap-1 leading-none tracking-wide">
-                                            {getHappinessDesc(happinessStars)}
-                                        </span>
+                                    
+                                    <div className="grid grid-cols-3 gap-3 md:gap-6">
+                                        {/* Quality */}
+                                        <div className="flex flex-col gap-1.5">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] md:text-xs font-bold text-slate-300 flex items-center gap-1">
+                                                    <IconStar className="w-3 h-3 text-amber-500" /> 生活品質
+                                                </span>
+                                                <span className={`text-sm font-black ${getScoreColor(scores.quality)}`}>{scores.quality.toFixed(0)}</span>
+                                            </div>
+                                            <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden w-full">
+                                                <div className={`h-full transition-all duration-500 ${getBarColor(scores.quality)}`} style={{ width: `${scores.quality}%` }}></div>
+                                            </div>
+                                        </div>
+                                        {/* Relationship */}
+                                        <div className="flex flex-col gap-1.5">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] md:text-xs font-bold text-slate-300 flex items-center gap-1">
+                                                    <IconUsers className="w-3 h-3 text-blue-400" /> 家庭關係
+                                                </span>
+                                                <span className={`text-sm font-black ${getScoreColor(scores.relationship)}`}>{scores.relationship.toFixed(0)}</span>
+                                            </div>
+                                            <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden w-full">
+                                                <div className={`h-full transition-all duration-500 ${getBarColor(scores.relationship)}`} style={{ width: `${scores.relationship}%` }}></div>
+                                            </div>
+                                        </div>
+                                        {/* Health */}
+                                        <div className="flex flex-col gap-1.5">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] md:text-xs font-bold text-slate-300 flex items-center gap-1">
+                                                    <IconHeartCrack className="w-3 h-3 text-red-500" /> 身心健康
+                                                </span>
+                                                <span className={`text-sm font-black ${getScoreColor(scores.health)}`}>{scores.health.toFixed(0)}</span>
+                                            </div>
+                                            <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden w-full">
+                                                <div className={`h-full transition-all duration-500 ${getBarColor(scores.health)}`} style={{ width: `${scores.health}%` }}></div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            
-                            {isDeficit ? (
-                                <div className="bg-red-500/80 border-2 border-red-300 text-white px-3 py-2 rounded-xl text-sm font-black flex items-center justify-center gap-2 shadow-sm animate-pulse">
-                                    <IconAlertCircle className="w-5 h-5 shrink-0" />
-                                    <span>金幣不夠了！請往下捲動選便宜一點的！</span>
-                                </div>
-                            ) : null}
                         </div>
                     </header>
 
-                    {/* MAIN CONTENT：分頁引導佈局 */}
-                    <div className="flex-1 flex flex-col w-full">
-                        <div className="p-3 md:p-6 max-w-4xl mx-auto w-full mt-2">
+                    {/* MAIN CONTENT: 一次過展示所有範疇 */}
+                    <div className="flex-1 w-full max-w-6xl mx-auto p-3 md:p-6 pb-24">
+                        <div className="space-y-8 md:space-y-12 fade-in-up mt-4">
                             
-                            <div className="flex justify-center items-center text-sm md:text-base font-black text-sky-600 mb-2 px-3 bg-sky-100 inline-block mx-auto py-1.5 rounded-full border border-sky-200">
-                                <span>第 {currentStep + 1} 關 / 共 {categories.length} 關</span>
-                            </div>
+                            {categories.map((cat, catIndex) => (
+                                <div key={cat.id} id={`section-${cat.id}`} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative scroll-mt-40">
+                                    {/* 未選擇提示標籤：改為暗示預設放棄 */}
+                                    {choices[cat.id] === null && (
+                                        <div className="absolute top-0 right-0 bg-slate-100 text-slate-500 text-[10px] md:text-xs font-bold px-3 py-1 rounded-bl-lg border-b border-l border-slate-200 flex items-center gap-1">
+                                            <IconAlertCircle className="w-3 h-3" /> 尚未選擇 (預設：完全放棄)
+                                        </div>
+                                    )}
 
-                            {/* 只顯示當前步驟的卡片 */}
-                            <div key={currentCat.id} className="bg-white rounded-3xl shadow-xl p-5 md:p-8 border-4 border-sky-100 slide-in">
-                                <div className="flex justify-center items-center gap-3 mb-6 pb-4 border-b-2 border-slate-100 border-dashed">
-                                    <div className="bg-sky-50 p-3 rounded-full">{currentCat.icon}</div>
-                                    <h3 className="font-black text-2xl md:text-3xl text-slate-700">{currentCat.title}</h3>
-                                </div>
+                                    <div className="bg-slate-50 px-4 md:px-6 py-4 border-b border-slate-200 flex items-center gap-3">
+                                        <div className="bg-white p-2 rounded-lg shadow-sm border border-slate-100">
+                                            {cat.icon}
+                                        </div>
+                                        <div>
+                                            <h3 className="font-bold text-lg md:text-xl text-slate-800">{cat.title}</h3>
+                                            <p className="text-xs md:text-sm text-slate-500">請從以下選項中選擇一項，或選擇完全放棄。</p>
+                                        </div>
+                                    </div>
 
-                                <div className={`grid gap-4 md:gap-6 ${currentCat.options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
-                                    {currentCat.options.map((option, optionIndex) => {
-                                        const isSelected = choices[currentCat.id] === optionIndex;
-                                        
-                                        let qualityEmoji = '🙂';
-                                        if (optionIndex === 1) qualityEmoji = '😐'; 
-                                        if (optionIndex === 2) qualityEmoji = '😢'; 
-
-                                        return (
-                                            <button
-                                                key={optionIndex}
-                                                onClick={() => handleSelect(currentCat.id, optionIndex)}
-                                                className={`w-full text-left p-4 md:p-5 rounded-2xl border-4 transition-all duration-300 relative group flex flex-col h-full transform hover:-translate-y-1 ${isSelected ? 'border-sky-400 bg-sky-50 shadow-lg ring-4 ring-sky-200/50' : 'border-slate-100 hover:border-sky-300 bg-white hover:shadow-md'}`}
-                                            >
-                                                {option.image && (
-                                                    <div className="mb-4 w-full bg-slate-50 rounded-xl overflow-hidden border-2 border-slate-100">
-                                                        <img 
-                                                            src={option.image} 
-                                                            alt={option.label} 
-                                                            className="w-full h-32 md:h-40 object-cover mx-auto group-hover:scale-105 transition-transform duration-500" 
-                                                            loading="lazy" 
-                                                            decoding="async" 
-                                                        />
-                                                    </div>
-                                                )}
-                                                <div className="flex flex-col gap-2 mb-3">
-                                                    <span className={`font-black text-lg md:text-xl ${isSelected ? 'text-sky-800' : 'text-slate-700'}`}>{option.label}</span>
-                                                    <div className="flex items-center gap-2 flex-wrap">
-                                                        <span className="font-black text-slate-700 text-lg md:text-xl flex items-center gap-1 bg-yellow-100 px-3 py-1 rounded-xl border border-yellow-300">
-                                                            🪙 扣 {option.price} 個
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <p className="text-sm md:text-base text-slate-600 flex-grow mb-4 leading-relaxed font-medium">{option.desc}</p>
+                                    <div className="p-4 md:p-6">
+                                        <div className={`grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`}>
+                                            {cat.options.map((option, index) => {
+                                                const isSelected = choices[cat.id] === index;
                                                 
-                                                <div className="mt-auto pt-3 border-t-2 border-slate-100 border-dashed flex justify-between items-center">
-                                                    <span className="text-3xl md:text-4xl leading-none transition-transform group-hover:scale-125" title={option.quality}>
-                                                        {qualityEmoji}
-                                                    </span>
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
+                                                let cardStyle = "border-slate-200 hover:border-blue-300 hover:shadow-md bg-white";
+                                                if (isSelected) {
+                                                    cardStyle = "border-blue-500 bg-blue-50 ring-2 ring-blue-200 shadow-md";
+                                                }
+
+                                                return (
+                                                    <button
+                                                        key={index}
+                                                        onClick={() => handleSelect(cat.id, index)}
+                                                        className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex flex-col h-full group relative ${cardStyle}`}
+                                                    >
+                                                        <div className="mb-4 w-full bg-slate-100 rounded-lg overflow-hidden border border-slate-200 aspect-[4/3]">
+                                                            <img 
+                                                                src={getOptimizedImage(option.image)} 
+                                                                alt={option.label} 
+                                                                className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105`}
+                                                                loading="lazy" 
+                                                                onError={(e) => {
+                                                                    if (!e.target.dataset.fallback) {
+                                                                        e.target.dataset.fallback = 'true';
+                                                                        e.target.src = option.image;
+                                                                    }
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        
+                                                        <div className="flex flex-col gap-1 mb-2">
+                                                            <span className={`font-bold text-lg leading-tight ${isSelected ? 'text-blue-800' : 'text-slate-800'}`}>
+                                                                {option.label}
+                                                            </span>
+                                                            <div className="flex items-baseline gap-2 flex-wrap">
+                                                                <span className={`font-mono font-extrabold text-xl text-slate-700`}>
+                                                                    ${option.price.toLocaleString()}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <p className="text-sm text-slate-600 flex-grow mb-4 leading-relaxed">
+                                                            {option.desc}
+                                                        </p>
+                                                        
+                                                        <div className={`mt-auto pt-3 border-t border-slate-100 flex justify-between items-center`}>
+                                                            <span className={`text-xs font-bold px-2 py-1 rounded bg-slate-100 text-slate-600`}>
+                                                                後果: {option.quality}
+                                                            </span>
+                                                        </div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-
-                            {/* 分頁導覽按鈕 */}
-                            <div className="flex flex-col-reverse sm:flex-row justify-between items-center mt-8 pt-4 gap-3 sm:gap-0">
-                                <button
-                                    onClick={handlePrevStep}
-                                    disabled={currentStep === 0}
-                                    className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-lg transition-all ${currentStep === 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed opacity-50' : 'bg-slate-200 text-slate-600 hover:bg-slate-300 active:scale-95 shadow-sm border-2 border-slate-300'}`}
-                                >
-                                    上一關
-                                </button>
-
-                                {currentStep < categories.length - 1 ? (
-                                    <button
-                                        onClick={handleNextStep}
-                                        className="w-full sm:w-auto justify-center px-10 py-4 rounded-2xl font-black text-lg bg-sky-500 text-white hover:bg-sky-600 active:scale-95 transition-all shadow-lg flex items-center gap-2 border-b-4 border-sky-700"
-                                    >
-                                        下一關 <IconArrowRight className="w-5 h-5 md:w-6 md:h-6" />
-                                    </button>
-                                ) : (
-                                    <button
-                                        onClick={() => setShowResult(true)}
-                                        disabled={isDeficit}
-                                        className={`w-full sm:w-auto justify-center px-10 py-4 rounded-2xl font-black text-lg transition-all shadow-lg flex items-center gap-2 ${isDeficit ? 'bg-slate-300 text-slate-500 cursor-not-allowed border-b-4 border-slate-400' : 'bg-green-500 text-white hover:bg-green-600 active:scale-95 animate-bounce-custom border-b-4 border-green-700'}`}
-                                    >
-                                        {isDeficit ? '請先補足金幣' : '看看結果！'}
-                                    </button>
-                                )}
-                            </div>
-
+                            ))}
                         </div>
                     </div>
 
-                    {/* Result Modal - Compact Version */}
-                    {showResult && (
-                        <div className="fixed inset-0 bg-slate-900/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
-                            <div className="bg-white rounded-3xl max-w-lg w-full p-5 md:p-8 shadow-2xl border-4 border-sky-100 my-auto">
-                                <h2 className="text-3xl md:text-4xl font-black mb-3 text-center text-sky-700">挑戰完成！</h2>
-                                <p className="text-slate-600 mb-6 text-center text-lg md:text-xl font-bold leading-relaxed">你用 20 個金幣幫家裡做完了決定！<br/>我們來看看家裡變得怎麼樣了：</p>
+                    {}
+                    {/* FLOATING ACTION BAR */}
+                    <div className="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 md:p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] z-40">
+                        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+                            
+                            <div className="flex items-center gap-4">
+                                <div className="text-slate-700 font-bold text-sm md:text-base flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                                    <span className="relative flex h-3 w-3">
+                                      {allSelected ? (
+                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                                      ) : (
+                                        <>
+                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                            <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                                        </>
+                                      )}
+                                    </span>
+                                    已完成決定：{selectedCount} / {categories.length} 範疇
+                                </div>
                                 
-                                <div className="flex flex-col justify-center items-center mb-6 bg-sky-50 p-5 rounded-2xl border-2 border-sky-200">
-                                    <h3 className="font-black text-slate-600 mb-3 text-lg md:text-xl">最終家庭幸福度</h3>
-                                    <div className="flex gap-1.5 mb-3">
-                                        {[1, 2, 3, 4, 5].map(star => (
-                                            <IconStar 
-                                                key={star} 
-                                                filled={star <= happinessStars} 
-                                                className={`w-10 h-10 md:w-12 md:h-12 ${star <= happinessStars ? 'text-yellow-400 drop-shadow-md' : 'text-slate-200'}`} 
-                                            />
-                                        ))}
+                                {isDeficit && (
+                                    <div className="text-red-500 text-xs md:text-sm font-bold flex items-center gap-1 animate-pulse">
+                                        <IconXCircle className="w-4 h-4" /> 預算赤字，無法結算
                                     </div>
-                                    <div className="text-xl md:text-2xl font-black text-sky-800 bg-white px-6 py-2 rounded-full shadow-sm border border-sky-100">
-                                        {getHappinessDesc(happinessStars)}
+                                )}
+                            </div>
+
+                            <button
+                                onClick={handleCheckout}
+                                disabled={isDeficit}
+                                className={`w-full sm:w-auto justify-center px-8 py-3 rounded-xl font-bold text-base md:text-lg transition-all shadow-md flex items-center gap-2 ${
+                                    isDeficit 
+                                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300' 
+                                        : 'bg-green-600 text-white hover:bg-green-700 active:scale-95 animate-bounce-custom shadow-green-600/30 ring-2 ring-green-300 ring-offset-1'
+                                }`}
+                            >
+                                {isDeficit ? '請先消除赤字' : '確認結算總覽'}
+                                {!isDeficit && <IconArrowRight className="w-5 h-5" />}
+                            </button>
+                        </div>
+                    </div>
+
+                    {}
+                    {/* CONFIRM ABANDON MODAL */}
+                    {showConfirmModal && (
+                        <div className="fixed inset-0 bg-slate-900/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm fade-in-up">
+                            <div className="bg-white rounded-2xl max-w-md w-full p-6 md:p-8 shadow-2xl relative border border-slate-200">
+                                <div className="flex items-center gap-3 mb-5 text-amber-600">
+                                    <IconAlertCircle className="w-8 h-8 md:w-10 md:h-10" />
+                                    <h2 className="text-xl md:text-2xl font-bold">您有尚未選擇的項目</h2>
+                                </div>
+                                <p className="text-slate-600 mb-4 text-sm md:text-base">您還有以下生活範疇尚未作出選擇：</p>
+                                
+                                <ul className="list-disc pl-5 mb-6 text-slate-800 font-bold space-y-1.5">
+                                    {unselectedList.map(cat => <li key={cat.id}>{cat.title}</li>)}
+                                </ul>
+                                
+                                <div className="bg-red-50 p-4 rounded-xl border border-red-100 mb-6">
+                                    <p className="text-red-600 text-sm leading-relaxed font-medium">
+                                        注意：若您直接進行結算，這些未選範疇將自動被視為<strong className="mx-1 text-red-700">「完全放棄」</strong>（0 支出），但這會為您的生存指數與健康帶來<strong className="mx-1 text-red-700">毀滅性的扣減</strong>！
+                                    </p>
+                                </div>
+                                
+                                <div className="flex flex-col sm:flex-row gap-3">
+                                    <button 
+                                        onClick={handleGoBackAndSelect} 
+                                        className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-md"
+                                    >
+                                        返回補選
+                                    </button>
+                                    <button 
+                                        onClick={() => { setShowConfirmModal(false); setShowResult(true); }} 
+                                        className="w-full bg-slate-100 text-slate-600 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors border border-slate-200"
+                                    >
+                                        確定放棄並結算
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {}
+                    {/* RESULT MODAL */}
+                    {showResult && (
+                        <div className="fixed inset-0 bg-slate-900/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm fade-in-up">
+                            <div className="bg-white rounded-2xl max-w-2xl w-full p-6 md:p-10 overflow-y-auto max-h-[90vh] shadow-2xl relative border border-slate-200">
+                                
+                                <div className="text-center mb-8">
+                                    <h2 className="text-3xl md:text-4xl font-extrabold mb-3 text-slate-800">本月生存報告</h2>
+                                    <p className="text-slate-500 text-sm md:text-base">您成功將開支控制在預算內，但這就是您家庭的代價：</p>
+                                </div>
+                                
+                                <div className="grid grid-cols-3 mb-8 text-center gap-3 md:gap-6">
+                                    <div className="bg-amber-50 p-4 rounded-2xl border border-amber-100 shadow-sm relative overflow-hidden">
+                                        <div className="absolute -right-4 -top-4 opacity-10"><IconStar className="w-20 h-20 text-amber-500" /></div>
+                                        <div className={`text-4xl md:text-5xl font-black relative z-10 ${String(getScoreColor(scores.quality)).replace('400','600')}`}>{scores.quality.toFixed(0)}</div>
+                                        <div className="text-sm text-amber-800 font-bold mt-2 relative z-10">生活品質</div>
+                                    </div>
+                                    <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
+                                        <div className="absolute -right-4 -top-4 opacity-10"><IconUsers className="w-20 h-20 text-blue-500" /></div>
+                                        <div className={`text-4xl md:text-5xl font-black relative z-10 ${String(getScoreColor(scores.relationship)).replace('400','600')}`}>{scores.relationship.toFixed(0)}</div>
+                                        <div className="text-sm text-blue-800 font-bold mt-2 relative z-10">家庭關係</div>
+                                    </div>
+                                    <div className="bg-red-50 p-4 rounded-2xl border border-red-100 shadow-sm relative overflow-hidden">
+                                        <div className="absolute -right-4 -top-4 opacity-10"><IconHeartCrack className="w-20 h-20 text-red-500" /></div>
+                                        <div className={`text-4xl md:text-5xl font-black relative z-10 ${String(getScoreColor(scores.health)).replace('400','600')}`}>{scores.health.toFixed(0)}</div>
+                                        <div className="text-sm text-red-800 font-bold mt-2 relative z-10">身心健康</div>
                                     </div>
                                 </div>
                                 
-                                <div className="space-y-4 mb-8">
-                                    <h4 className="font-black text-lg md:text-xl text-slate-700 flex items-center gap-2">
-                                        <IconBookOpen className="w-6 h-6 text-sky-500" /> 為了省錢，我們遇見了這些困難：
+                                <div className="space-y-4 mb-8 bg-slate-50 p-5 md:p-6 rounded-2xl border border-slate-200">
+                                    <h4 className="font-bold text-base md:text-lg text-slate-800 border-b border-slate-200 pb-3 flex items-center gap-2 mb-4">
+                                        <IconAlertCircle className="w-5 h-5 text-red-500" /> 選擇的代價
                                     </h4>
-                                    <div className="bg-slate-50 p-5 rounded-xl border-2 border-slate-100 space-y-4 max-h-[40vh] overflow-y-auto">
+                                    
+                                    <div className="max-h-[30vh] overflow-y-auto pr-2 space-y-4">
                                         {activeImpacts.length > 0 ? activeImpacts.map((impact, i) => (
-                                            <div key={i} className="flex gap-3 text-lg md:text-xl text-slate-700 items-start">
-                                                <span className="text-sky-500 font-bold mt-1 text-2xl">👉</span>
-                                                <div className="flex flex-col gap-1.5">
-                                                    <span className="font-bold text-slate-800 leading-relaxed">{impact.text}</span>
-                                                    {impact.concept && <span className="text-base md:text-lg font-black text-pink-500 mt-1 bg-pink-50 self-start px-3 py-1.5 rounded-lg border border-pink-100">{impact.concept}</span>}
+                                            <div key={i} className={`flex gap-3 text-sm items-start bg-white p-3 rounded-lg border shadow-sm ${impact.isAbandon ? 'border-red-300 ring-1 ring-red-100' : 'border-slate-100'}`}>
+                                                <div className={`p-1.5 rounded mt-0.5 ${impact.isAbandon ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'}`}>
+                                                    <IconAlertCircle className="w-4 h-4" />
+                                                </div>
+                                                <div>
+                                                    <div className="font-bold text-slate-800 mb-1 flex items-center gap-2 flex-wrap">
+                                                        {impact.title}
+                                                        {impact.isAbandon && <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded shadow-sm">完全放棄</span>}
+                                                        {impact.concept && <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">{impact.concept}</span>}
+                                                    </div>
+                                                    <span className={`${impact.isAbandon ? 'text-red-700 font-medium' : 'text-slate-600'} leading-relaxed`}>{impact.text}</span>
                                                 </div>
                                             </div>
                                         )) : (
-                                            <p className="text-center text-green-600 font-black text-2xl py-4">太厲害了！家裡沒有遇到任何困難！</p>
+                                            <p className="text-center text-green-600 font-bold text-base py-6 bg-green-50 rounded-lg border border-green-100">
+                                                奇蹟！您在預算內維持了完美的生活狀態。
+                                            </p>
                                         )}
                                     </div>
                                 </div>
-                                <button onClick={() => { 
-                                    setShowResult(false); 
-                                    setChoices({housing:0,food:0,transport:0,education:0,medical:0,utilities:0,clothes:0});
-                                    setCurrentStep(0);
-                                    try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch(e) { window.scrollTo(0, 0); }
-                                }} className="w-full bg-sky-500 text-white py-4 rounded-xl font-black text-2xl hover:bg-sky-600 active:scale-95 transition-transform border-b-4 border-sky-700 shadow-md mt-4">
-                                    再玩一次
+                                
+                                <button 
+                                    onClick={() => { 
+                                        setShowResult(false); 
+                                        setChoices({housing: null, food: null, transport: null, education: null, medical: null, utilities: null, clothes: null}); 
+                                        window.scrollTo(0,0);
+                                    }} 
+                                    className="w-full bg-slate-800 text-white py-4 rounded-xl font-bold text-lg hover:bg-slate-700 active:scale-95 transition-transform shadow-lg"
+                                >
+                                    重新體驗
                                 </button>
                             </div>
                         </div>
@@ -468,6 +741,7 @@
             );
         };
 
+        // 防崩潰機制
         class ErrorBoundary extends React.Component {
             constructor(props) {
                 super(props);
@@ -482,13 +756,13 @@
             render() {
                 if (this.state.hasError) {
                     return (
-                        <div className="min-h-screen flex items-center justify-center bg-blue-50 p-6">
-                            <div className="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full border-t-8 border-red-400 text-center">
-                                <IconAlertCircle className="w-16 h-16 text-red-400 mx-auto mb-4" />
-                                <h2 className="text-2xl font-black text-slate-800 mb-2">哎呀！當機了</h2>
-                                <p className="text-sm font-bold text-slate-600 mb-6">可能是點得太快了，請按下面的按鈕重新開始！</p>
-                                <button onClick={() => window.location.reload()} className="w-full bg-sky-500 text-white py-4 rounded-2xl font-black text-lg border-b-4 border-sky-700 shadow-md">
-                                    重新開始
+                        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+                            <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full border-t-4 border-red-500 text-center">
+                                <IconAlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                                <h2 className="text-2xl font-bold text-slate-800 mb-2">系統出現異常</h2>
+                                <p className="text-sm text-slate-600 mb-6">發生錯誤，請重新載入。</p>
+                                <button onClick={() => window.location.reload()} className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">
+                                    重新載入網頁
                                 </button>
                             </div>
                         </div>
